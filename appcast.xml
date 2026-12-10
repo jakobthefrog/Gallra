@@ -323,5 +323,31 @@
                        sparkle:edSignature="uUWv6LtZW5xg3wSF1PwL6gXTgTp5u7X4gvzFySfjRHsNeK2T9oaj4COUF2tYSAgrUY8qPtN39NuRO1Lc9qq9CQ==" length="2323316"
                        type="application/octet-stream"/>
         </item>
+        <item>
+            <title>Version 1.7.0</title>
+            <pubDate>Thu, 10 Dec 2026 10:24:35 -0000</pubDate>
+            <sparkle:version>19</sparkle:version>
+            <sparkle:shortVersionString>1.7.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[
+<h3>New</h3>
+<ul>
+<li>Compare mode has a filmstrip: click a side, then any thumbnail to put that photo there. The two compared photos are marked 1 and 2, and zoom stays put when you switch</li>
+</ul>
+<h3>Improved</h3>
+<ul>
+<li>C now closes compare mode as well as opening it</li>
+<li>The active compare side has a full orange border</li>
+<li>The file name hides after 1 second without mouse movement, in compare and in the large view (the photo counter does too)</li>
+</ul>
+<h3>Fixed</h3>
+<ul>
+<li>Leaving the large view or compare returns the grid to the photo you were on, not the top of the folder</li>
+</ul>
+]]></description>
+            <enclosure url="https://github.com/jakobthefrog/Gallra/releases/download/v1.7.0/Gallra-1.7.0.zip"
+                       sparkle:edSignature="7eb0sA3jvFV+guBN6/PVSTbgKoI2qJyOoYkccbL7SPseLlvxD6dpSl1eBBxtlaxpEC4s5MKjYEF0WW4ZkJQTBA==" length="2340422"
+                       type="application/octet-stream"/>
+        </item>
     </channel>
 </rss>
