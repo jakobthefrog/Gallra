@@ -69,5 +69,11 @@ Shadows/Highlights read the real sensor data (Apple's RAW decoder, tone curve of
 - [x] Grid: clear selection outline, selected count, Shift-click range from first photo, Compare off with more than two
 - [ ] Try with a real SD card and external disk
 
+## Stage 13: Compare with filmstrip (mockup approved)
+- [x] Engine: slot swap rule `ComparePair` + tests
+- [x] Compare: filmstrip with 1 / 2 markers, click to change the active pane, C also exits
+- [x] File name hides after 1 s without mouse movement (viewer and compare)
+- [x] Owner tries it on real photos
+
 ## Later (do not build yet)
 - Remote companion server + mobile apps

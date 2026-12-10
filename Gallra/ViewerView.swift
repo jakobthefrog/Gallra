@@ -16,7 +16,6 @@ struct ViewerView: View {
     /// Crisp overlay for just the visible area, used when zoomed in.
     @State private var detail: (image: NSImage, region: CGRect)?
     @State private var overlayVisible = true
-    @State private var hideTask: Task<Void, Never>?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -24,7 +23,7 @@ struct ViewerView: View {
                 Theme.canvas
                 photoArea
                 overlay.opacity(overlayVisible ? 1 : 0).animation(.easeOut(duration: 0.3), value: overlayVisible)
-                // Camera details stay on screen (toggle with I); only the name and counter fade.
+                // Camera details stay on screen (toggle with I); only the file name and counter fade.
                 if showCameraInfo {
                     cameraPanel.padding(12).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
                         .allowsHitTesting(false)
@@ -36,9 +35,7 @@ struct ViewerView: View {
                 }
                 .padding(12).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
             }
-            .onContinuousHover { phase in
-                if case .active = phase { showOverlay() }
-            }
+            .visibleWhileMouseMoves($overlayVisible)
             .contextMenu { FinderMenu(photo: tab.currentPhoto?.id.path, folder: tab.folderPath) }
             if tab.showFilmstrip { FilmstripView(tab: tab) }
         }
@@ -201,7 +198,13 @@ struct ViewerView: View {
         if let photo = tab.currentPhoto {
             let rows = ShotDetails.rows(photo, info).compactMap { row in row.value.map { (row.label, $0) } }
             VStack(alignment: .leading, spacing: 3) {
-                (Text(photo.fileName).foregroundStyle(.white) + Text(starText).foregroundStyle(Theme.star)).padding(.bottom, 2)
+                HStack(spacing: 0) {
+                    // Hidden with opacity, so the card keeps its size.
+                    Text(photo.fileName).foregroundStyle(.white)
+                        .opacity(overlayVisible ? 1 : 0).animation(.easeOut(duration: 0.3), value: overlayVisible)
+                    Text(starText).foregroundStyle(Theme.star)
+                }
+                .padding(.bottom, 2)
                 ForEach(rows, id: \.0) { label, value in
                     HStack(spacing: 10) {
                         Text(label).foregroundStyle(Theme.accent)
@@ -225,15 +228,6 @@ struct ViewerView: View {
         let stars = tab.currentPhoto?.rating ?? 0
         return stars > 0 ? "  " + String(repeating: "★", count: stars) : ""
     }
-
-    private func showOverlay() {
-        overlayVisible = true
-        hideTask?.cancel()
-        hideTask = Task {
-            try? await Task.sleep(for: .seconds(2))
-            if !Task.isCancelled { overlayVisible = false }
-        }
-    }
 }
 
 /// 64 pt strip of thumbnails along the bottom; keeps the current photo centered.
@@ -242,15 +236,22 @@ struct FilmstripView: View {
     @State private var position = ScrollPosition()
     @State private var offsetX: CGFloat = 0
     @State private var maxOffsetX: CGFloat = 0
+    private var compare: CompareState? { tab.mode == .compare ? tab.compare : nil }
 
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: 4) {
                     ForEach(Array(tab.photos.enumerated()), id: \.element.id) { index, photo in
+                        let slot = compare?.paths.firstIndex(of: photo.id.path)
+                        let current = compare == nil ? index == tab.selection : slot != nil
+                        let active = compare == nil || slot == compare?.active
                         ThumbnailView(photo: photo, size: 48, isSelected: false, hoverBorder: false)
-                            .opacity(index == tab.selection ? 1 : 0.65)
-                            .overlay { if index == tab.selection { RoundedRectangle(cornerRadius: 4).stroke(Theme.accent, lineWidth: 2) } }
+                            .opacity(current ? 1 : 0.65)
+                            .overlay { if current { RoundedRectangle(cornerRadius: 4).stroke(active ? Theme.accent : Theme.textPrimary, lineWidth: 2) } }
+                            .overlay(alignment: .topLeading) {
+                                if let slot { CompareBadge(slot: slot, active: active).padding(2) }
+                            }
                             .overlay(alignment: .bottomLeading) {
                                 if let stars = photo.rating, stars > 0 {
                                     Text(String(repeating: "★", count: stars))
@@ -261,7 +262,7 @@ struct FilmstripView: View {
                                 }
                             }
                             .id(photo.id)
-                            .onTapGesture { tab.select(index) }
+                            .onTapGesture { if let compare { compare.show(photo.id.path) } else { tab.select(index) } }
                             .contextMenu { FinderMenu(photo: photo.id.path, folder: tab.folderPath) }
                     }
                 }.padding(.horizontal, 8)

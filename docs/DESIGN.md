@@ -82,14 +82,15 @@ Sidebar is collapsible (Cmd+Ctrl+S). On large monitors the content area grows; s
 
 ### 2. Viewer
 - Photo fills the content area on `bg.canvas`, fit-to-window by default; click or Z toggles 100%; scroll to pan when zoomed.
-- Minimal overlay, fades after 2 s of no mouse movement: filename (top-left), star control (top-right), position "37 / 248" (bottom-center).
+- Minimal overlay, fades after 1 s of no mouse movement: filename (top-left), star control (top-right), position "37 / 248" (bottom-center).
 - Optional EXIF strip (I key): camera, lens, ISO, aperture, shutter, focal length in `text.secondary`.
 - Left/right arrow = previous/next, instant when cached (<50 ms target).
 - Filmstrip along the bottom, on by default, 64 pt tall (F key hides/shows it). The current photo is highlighted with a 2 px `accent` ring, full brightness, while the other thumbnails are slightly dimmed (about 70% opacity). The strip auto-scrolls to keep the current photo centered. Click a thumbnail to jump to it.
 - Esc returns to grid.
 
 ### 3. Compare
-- Two panes side by side separated by a 1 px `line`, each with filename and stars on top.
+- Two panes side by side separated by a 1 px `line`, each with slot number (1 / 2), filename and stars on top. The filename shows only while the mouse moves (hides after 1 s).
+- Filmstrip below. The active pane has an `accent` border; clicking a thumbnail puts that photo in it (swaps if it is already in the other pane). Both photos are numbered in the strip. C or Esc exits.
 - Zoom and pan are linked: same relative position and scale in both. Hold Option to move one pane independently; releasing re-links at the current offset.
 - Active pane has a thin accent top border; rating keys apply to the active pane. Tab switches the active pane.
 - Zoom percent shown bottom-center. Esc exits.

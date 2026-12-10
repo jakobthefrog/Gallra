@@ -9,12 +9,16 @@ final class CompareState {
     struct Metrics { var pane: CGSize; var image: CGSize }
 
     /// File paths of the two photos being compared.
-    let paths: [String]
+    private(set) var paths: [String]
     var active = 0
     private(set) var viewport = LinkedViewport()
     private var metrics: [Metrics?] = [nil, nil]
 
     init(paths: [String]) { self.paths = paths }
+
+    /// Puts a photo in the active pane (swaps the two if it is already in the other one).
+    /// Zoom and pan stay, so the same detail can be checked across photos.
+    func show(_ path: String) { paths = ComparePair.placing(path, in: active, of: paths) }
 
     func setMetrics(_ pane: Int, pane size: CGSize, image: CGSize) { metrics[pane] = Metrics(pane: size, image: image) }
 
@@ -82,13 +86,22 @@ final class CompareState {
 struct CompareView: View {
     let tab: FolderTab
     let state: CompareState
+    @State private var namesVisible = true
 
     var body: some View {
-        HStack(spacing: 0) {
-            ComparePane(tab: tab, state: state, pane: 0)
-            Theme.line.frame(width: 1)
-            ComparePane(tab: tab, state: state, pane: 1)
+        VStack(spacing: 0) {
+            panes
+            FilmstripView(tab: tab)
         }
+    }
+
+    private var panes: some View {
+        HStack(spacing: 0) {
+            ComparePane(tab: tab, state: state, pane: 0, namesVisible: namesVisible)
+            Theme.line.frame(width: 1)
+            ComparePane(tab: tab, state: state, pane: 1, namesVisible: namesVisible)
+        }
+        .visibleWhileMouseMoves($namesVisible)
         .overlay(alignment: .bottom) {
             Text("\(state.percent(state.active, backingScale: NSScreen.main?.backingScaleFactor ?? 2))%")
                 .font(.system(size: 13).monospacedDigit()).foregroundStyle(Theme.textPrimary)
@@ -103,6 +116,7 @@ private struct ComparePane: View {
     let tab: FolderTab
     let state: CompareState
     let pane: Int
+    let namesVisible: Bool
     @Environment(AppModel.self) private var model
     @State private var image: NSImage?
 
@@ -136,7 +150,7 @@ private struct ComparePane: View {
             }
             .overlay(alignment: .topLeading) { header }
             .contextMenu { FinderMenu(photo: photo?.id.path, folder: tab.folderPath) }
-            .overlay(alignment: .top) { if state.active == pane { Theme.accent.frame(height: 2) } }
+            .overlay { if state.active == pane { Rectangle().strokeBorder(Theme.accent, lineWidth: 2).allowsHitTesting(false) } }
             .onChange(of: geo.size, initial: true) { _, _ in publishMetrics(geo.size) }
             .onChange(of: image) { _, _ in publishMetrics(geo.size) }
         }
@@ -151,12 +165,31 @@ private struct ComparePane: View {
         state.setMetrics(pane, pane: size, image: image.size)
     }
 
+    /// Slot number and stars stay; the file name shows only while the mouse moves.
     private var header: some View {
         let stars = photo?.rating ?? 0
-        return Text((photo?.fileName ?? "") + (stars > 0 ? "  " + String(repeating: "★", count: stars) : ""))
-            .font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.textPrimary)
-            .padding(6).background(.black.opacity(0.5), in: RoundedRectangle(cornerRadius: 6))
-            .padding(8).allowsHitTesting(false)
+        return HStack(spacing: 6) {
+            CompareBadge(slot: pane, active: state.active == pane)
+            if namesVisible { Text(photo?.fileName ?? "").transition(.opacity) }
+            if stars > 0 { Text(String(repeating: "★", count: stars)).foregroundStyle(Theme.star) }
+        }
+        .font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.textPrimary)
+        .padding(6).background(.black.opacity(0.5), in: RoundedRectangle(cornerRadius: 6))
+        .animation(.easeOut(duration: 0.3), value: namesVisible)
+        .padding(8).allowsHitTesting(false)
+    }
+}
+
+/// The "1" or "2" label that ties a compare pane to its thumbnail in the filmstrip.
+struct CompareBadge: View {
+    let slot: Int
+    let active: Bool
+
+    var body: some View {
+        Text("\(slot + 1)")
+            .font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.onAccent)
+            .frame(minWidth: 15, minHeight: 15)
+            .background(active ? Theme.accent : Theme.textPrimary, in: RoundedRectangle(cornerRadius: 3))
     }
 }
 

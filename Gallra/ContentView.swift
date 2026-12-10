@@ -262,6 +262,7 @@ struct TabContentView: View {
         if press.key == .tab { compare.active = 1 - compare.active; return .handled }
         if Self.isRejectKey(press) { tab.rejectCurrent(); return .handled }
         switch press.characters.lowercased() {
+        case "c": tab.closeCompare()
         case "z": compare.toggleActualSize(backingScale: NSScreen.main?.backingScaleFactor ?? 2)
         case "0", "1", "2", "3": tab.setRating(Int(press.characters)!)
         default: return .ignored

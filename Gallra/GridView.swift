@@ -40,6 +40,13 @@ struct GridView: View {
                     .background { FileDragOverlay(urls: { [] }) { _, _ in tab.deselect() } }
                 }
                 .contextMenu { FinderMenu(folder: tab.folderPath) }
+                // The grid is rebuilt when you come back from the large view or compare, so scroll
+                // to the current photo again. The Task waits until the grid has been laid out.
+                .onAppear {
+                    guard tab.selection > 0, tab.photos.indices.contains(tab.selection) else { return }
+                    let id = tab.photos[tab.selection].id
+                    Task { proxy.scrollTo(id, anchor: .center) }
+                }
                 .onChange(of: tab.selection) { _, new in
                     if tab.photos.indices.contains(new) { proxy.scrollTo(tab.photos[new].id) }
                 }
