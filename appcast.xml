@@ -349,5 +349,30 @@
                        sparkle:edSignature="7eb0sA3jvFV+guBN6/PVSTbgKoI2qJyOoYkccbL7SPseLlvxD6dpSl1eBBxtlaxpEC4s5MKjYEF0WW4ZkJQTBA==" length="2340422"
                        type="application/octet-stream"/>
         </item>
+        <item>
+            <title>Version 1.8.0</title>
+            <pubDate>Fri, 11 Dec 2026 12:06:05 -0000</pubDate>
+            <sparkle:version>20</sparkle:version>
+            <sparkle:shortVersionString>1.8.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[
+<h3>New</h3>
+<ul>
+<li>Filter by camera and lens, at the top of the Filters box</li>
+<li>The info box in the large view shows Camera and Lens under the date</li>
+</ul>
+<h3>Improved</h3>
+<ul>
+<li>The menus in the Filters box are all the same width (macOS 26 and later)</li>
+</ul>
+<h3>Fixed</h3>
+<ul>
+<li>The file name stays visible in the info box; it now only hides on the images in compare mode</li>
+</ul>
+]]></description>
+            <enclosure url="https://github.com/jakobthefrog/Gallra/releases/download/v1.8.0/Gallra-1.8.0.zip"
+                       sparkle:edSignature="aMhwbWmuJs7DxKbUDioWi7RUw9O6zpC2H1jMYTx7nRluKrC9XzIwbrGrD8/IVTqySu4ROGSiVtccCcaKIX3fDw==" length="2352288"
+                       type="application/octet-stream"/>
+        </item>
     </channel>
 </rss>
