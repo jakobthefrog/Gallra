@@ -72,7 +72,7 @@ Shadows/Highlights read the real sensor data (Apple's RAW decoder, tone curve of
 ## Stage 13: Compare with filmstrip (mockup approved)
 - [x] Engine: slot swap rule `ComparePair` + tests
 - [x] Compare: filmstrip with 1 / 2 markers, click to change the active pane, C also exits
-- [x] File name hides after 1 s without mouse movement (viewer and compare)
+- [x] Compare: file name on the image hides after 1 s without mouse movement (the viewer's info box keeps it)
 - [x] Owner tries it on real photos
 
 ## Later (do not build yet)

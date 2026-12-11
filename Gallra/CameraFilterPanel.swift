@@ -1,7 +1,7 @@
 import SwiftUI
 import GallraCore
 
-/// Popover with the camera-info filters: an exact value or a from/to range for each number.
+/// Popover with the camera-info filters: camera and lens, then an exact value or a from/to range for each number.
 struct CameraFilterPanel: View {
     let tab: FolderTab
 
@@ -19,6 +19,9 @@ struct CameraFilterPanel: View {
                     .controlSize(.small).disabled(!tab.cameraFilter.isActive)
             }
             Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 6) {
+                nameRow("Camera", $tab.cameraFilter.camera, tab.choices.cameras)
+                nameRow("Lens", $tab.cameraFilter.lens, tab.choices.lenses)
+                Theme.line.frame(height: 1).gridCellUnsizedAxes(.horizontal).padding(.vertical, 2)
                 row("Aperture", $tab.cameraFilter.aperture, tab.choices.apertures) { "f/" + Self.number($0) }
                 row("Shutter", $tab.cameraFilter.shutter, tab.choices.shutters) { Self.shutter($0) }
                 row("ISO", $tab.cameraFilter.iso, tab.choices.isos) { String(Int($0)) }
@@ -31,6 +34,20 @@ struct CameraFilterPanel: View {
         .presentationBackground(Theme.raised)
         .preferredColorScheme(.dark)
         .onAppear { tab.loadAllCameraInfo() }
+    }
+
+    /// Camera and lens are names, so they get one wide menu.
+    private func nameRow(_ title: String, _ value: Binding<String?>, _ names: [String]) -> some View {
+        GridRow {
+            Text(title).font(.system(size: 12))
+            Picker(title, selection: value) {
+                Text("Any").tag(String?.none)
+                ForEach(names, id: \.self) { Text($0).tag(String?.some($0)) }
+            }
+            .labelsHidden().controlSize(.small).disabled(names.isEmpty)
+            .modifier(FillWidth())
+            .gridCellColumns(3)
+        }
     }
 
     private func row(_ title: String, _ range: Binding<NumberRange>, _ values: [Double],
@@ -50,6 +67,7 @@ struct CameraFilterPanel: View {
             ForEach(values, id: \.self) { Text(label($0)).tag(Double?.some($0)) }
         }
         .labelsHidden().controlSize(.small).disabled(values.isEmpty)
+        .modifier(FillWidth())
     }
 
     private static func number(_ value: Double) -> String {
@@ -58,5 +76,17 @@ struct CameraFilterPanel: View {
 
     private static func shutter(_ seconds: Double) -> String {
         seconds >= 1 ? number(seconds) + " s" : "1/\(Int((1 / seconds).rounded()))"
+    }
+}
+
+/// Makes a menu button fill its grid cell, so all the boxes get the same width.
+/// macOS 15 has no way to ask for this; there the menus keep their own widths.
+private struct FillWidth: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(macOS 26, *) {
+            content.buttonSizing(.flexible)
+        } else {
+            content.frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 }

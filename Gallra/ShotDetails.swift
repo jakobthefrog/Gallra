@@ -2,7 +2,8 @@ import Foundation
 import GallraCore
 
 /// How a photo's shooting details are written in every panel: date, time, shutter, aperture, ISO, focal length.
-/// Date is Swedish numeric (2026-11-13), time is 24-hour (14:32). No lens anywhere.
+/// Date is Swedish numeric (2026-11-13), time is 24-hour (14:32).
+/// Camera and lens appear only in the viewer's info panel (`rows`).
 enum ShotDetails {
     /// Fixed format and locale so the time is always 24-hour, whatever the Mac's settings.
     private static func formatter(_ format: String) -> DateFormatter {
@@ -28,7 +29,7 @@ enum ShotDetails {
 
     /// Label and value for each detail, in display order; nil where the file has no value.
     static func rows(_ photo: Photo, _ info: CameraInfo?) -> [(label: String, value: String?)] {
-        [("Date", date(photo)), ("Time", time(photo)),
+        [("Date", date(photo)), ("Camera", info?.camera), ("Lens", info?.lens), ("Time", time(photo)),
          ("Shutter", info.flatMap(shutter)), ("Aperture", info.flatMap(aperture)),
          ("ISO", info?.iso.map(String.init)), ("Focal length", info.flatMap(focalLength))]
     }

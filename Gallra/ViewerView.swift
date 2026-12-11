@@ -23,7 +23,7 @@ struct ViewerView: View {
                 Theme.canvas
                 photoArea
                 overlay.opacity(overlayVisible ? 1 : 0).animation(.easeOut(duration: 0.3), value: overlayVisible)
-                // Camera details stay on screen (toggle with I); only the file name and counter fade.
+                // Camera details stay on screen (toggle with I); only the counter fades.
                 if showCameraInfo {
                     cameraPanel.padding(12).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
                         .allowsHitTesting(false)
@@ -198,13 +198,7 @@ struct ViewerView: View {
         if let photo = tab.currentPhoto {
             let rows = ShotDetails.rows(photo, info).compactMap { row in row.value.map { (row.label, $0) } }
             VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 0) {
-                    // Hidden with opacity, so the card keeps its size.
-                    Text(photo.fileName).foregroundStyle(.white)
-                        .opacity(overlayVisible ? 1 : 0).animation(.easeOut(duration: 0.3), value: overlayVisible)
-                    Text(starText).foregroundStyle(Theme.star)
-                }
-                .padding(.bottom, 2)
+                (Text(photo.fileName).foregroundStyle(.white) + Text(starText).foregroundStyle(Theme.star)).padding(.bottom, 2)
                 ForEach(rows, id: \.0) { label, value in
                     HStack(spacing: 10) {
                         Text(label).foregroundStyle(Theme.accent)

@@ -45,6 +45,17 @@ import Testing
         #expect(filter.matches(portrait) && !filter.matches(wide))
     }
 
+    @Test func cameraAndLensMatchByName() {
+        var filter = CameraFilter()
+        filter.lens = "RF 85mm"
+        #expect(filter.matches(portrait) && !filter.matches(wide) && !filter.matches(nil))
+        filter.camera = "Canon EOS R5"
+        #expect(!filter.matches(portrait))   // no camera name in the file
+        #expect(filter.matches(CameraInfo(camera: "Canon EOS R5", lens: "RF 85mm")))
+        #expect(filter.activeCount == 2)
+        #expect(CameraChoices([wide, portrait, portrait]).lenses == ["RF 24-70mm", "RF 85mm"])
+    }
+
     @Test func choicesAreSortedAndUnique() {
         let choices = CameraChoices([wide, portrait, portrait])
         #expect(choices.apertures == [1.8, 8] && choices.isos == [100, 800])

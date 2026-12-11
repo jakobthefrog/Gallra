@@ -25,9 +25,11 @@ public struct NumberRange: Equatable, Sendable {
     }
 }
 
-/// Which photos pass, by shooting details (aperture, shutter, ISO, focal length).
+/// Which photos pass, by camera, lens and shooting details (aperture, shutter, ISO, focal length).
 /// Every active part must match; an empty filter passes everything.
 public struct CameraFilter: Equatable, Sendable {
+    public var camera: String?
+    public var lens: String?
     public var aperture = NumberRange()
     public var shutter = NumberRange()      // seconds
     public var iso = NumberRange()
@@ -35,25 +37,27 @@ public struct CameraFilter: Equatable, Sendable {
 
     public init() {}
 
-    public var isActive: Bool {
-        aperture.isActive || shutter.isActive || iso.isActive || focalLength.isActive
-    }
+    public var isActive: Bool { activeCount > 0 }
 
     public func matches(_ info: CameraInfo?) -> Bool {
         guard isActive else { return true }
         guard let info else { return false }
+        if let camera, info.camera != camera { return false }
+        if let lens, info.lens != lens { return false }
         return aperture.contains(info.aperture) && shutter.contains(info.shutter)
             && iso.contains(info.iso.map(Double.init)) && focalLength.contains(info.focalLength)
     }
 
     /// Shown in the Filters button when parts are active, e.g. "Filters (2)".
     public var activeCount: Int {
-        [aperture.isActive, shutter.isActive, iso.isActive, focalLength.isActive].filter { $0 }.count
+        [camera != nil, lens != nil, aperture.isActive, shutter.isActive, iso.isActive, focalLength.isActive].filter { $0 }.count
     }
 }
 
 /// The values found in a folder, to offer as choices in the filter panel.
 public struct CameraChoices: Equatable, Sendable {
+    public var cameras: [String] = []
+    public var lenses: [String] = []
     public var apertures: [Double] = []
     public var shutters: [Double] = []
     public var isos: [Double] = []
@@ -62,14 +66,19 @@ public struct CameraChoices: Equatable, Sendable {
     public init() {}
 
     public init(_ infos: some Sequence<CameraInfo>) {
+        var cameras = Set<String>(), lenses = Set<String>()
         var apertures = Set<Double>(), shutters = Set<Double>()
         var isos = Set<Double>(), focals = Set<Double>()
         for info in infos {
+            if let value = info.camera { cameras.insert(value) }
+            if let value = info.lens, !value.isEmpty { lenses.insert(value) }
             if let value = info.aperture { apertures.insert(value) }
             if let value = info.shutter, value > 0 { shutters.insert(value) }
             if let value = info.iso { isos.insert(Double(value)) }
             if let value = info.focalLength { focals.insert(value) }
         }
+        self.cameras = cameras.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+        self.lenses = lenses.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
         self.apertures = apertures.sorted()
         self.shutters = shutters.sorted()
         self.isos = isos.sorted()

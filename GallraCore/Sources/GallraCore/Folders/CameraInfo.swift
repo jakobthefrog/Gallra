@@ -3,15 +3,16 @@ import ImageIO
 
 /// Shooting details of one photo, read from its EXIF data (read-only).
 public struct CameraInfo: Sendable, Equatable {
+    public var camera: String?
     public var lens: String?
     public var aperture: Double?
     public var shutter: Double?      // seconds
     public var iso: Int?
     public var focalLength: Double?  // mm
 
-    public init(lens: String? = nil, aperture: Double? = nil, shutter: Double? = nil,
+    public init(camera: String? = nil, lens: String? = nil, aperture: Double? = nil, shutter: Double? = nil,
                 iso: Int? = nil, focalLength: Double? = nil) {
-        self.lens = lens; self.aperture = aperture; self.shutter = shutter
+        self.camera = camera; self.lens = lens; self.aperture = aperture; self.shutter = shutter
         self.iso = iso; self.focalLength = focalLength
     }
 
@@ -38,13 +39,15 @@ public struct CameraInfo: Sendable, Equatable {
 }
 
 extension PhotoMetadataReader {
-    /// Lens, aperture, shutter, ISO and focal length of `url`; nil fields when missing.
+    /// Camera, lens, aperture, shutter, ISO and focal length of `url`; nil fields when missing.
     public func cameraInfo(_ url: URL) -> CameraInfo {
         let options = [kCGImageSourceShouldCache: false] as CFDictionary
         guard let source = CGImageSourceCreateWithURL(url as CFURL, options),
               let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
               let exif = props[kCGImagePropertyExifDictionary] as? [CFString: Any] else { return CameraInfo() }
+        let tiff = props[kCGImagePropertyTIFFDictionary] as? [CFString: Any]
         return CameraInfo(
+            camera: tiff?[kCGImagePropertyTIFFModel] as? String,
             lens: (exif[kCGImagePropertyExifLensModel] as? String).map(CameraInfo.cleanLens),
             aperture: (exif[kCGImagePropertyExifFNumber] as? NSNumber)?.doubleValue,
             shutter: (exif[kCGImagePropertyExifExposureTime] as? NSNumber)?.doubleValue,

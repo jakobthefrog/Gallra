@@ -20,6 +20,8 @@ import Foundation
         for photo in try FolderBrowser().photos(in: dir) {
             let info = PhotoMetadataReader().cameraInfo(photo.url)
             #expect(info.aperture != nil && info.iso != nil, "\(photo.fileName) has no camera info")
+            #expect(info.camera != nil, "\(photo.fileName) has no camera name")
+            print("\(photo.fileName): camera \(info.camera ?? "-"), lens \(info.lens ?? "-")")
         }
     }
 }
